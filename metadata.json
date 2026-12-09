@@ -1,0 +1,8 @@
+{
+  "name": "Zuned Bhai Apps",
+  "description": "Official Android App Hub for Zuned Bhai Apps. Explore useful Android applications, games, rewards, and digital utilities in one place.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
