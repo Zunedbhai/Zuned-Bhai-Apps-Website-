@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Lock, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteConfig';
 
 export type NavDestination =
@@ -112,18 +112,6 @@ export function Header({ onNavigate, activeDestination }: HeaderProps) {
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => handleLinkClick('admin')}
-            className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16C9B7] ${
-              activeDestination === 'admin'
-                ? 'border-[#16C9B7] bg-[#0D8272]/20 text-[#16C9B7]'
-                : 'border-white/15 bg-[#111315] text-white hover:border-[#16C9B7]/60 hover:text-[#16C9B7]'
-            }`}
-          >
-            <Lock className="h-3.5 w-3.5" />
-            <span>Admin</span>
-          </button>
         </nav>
 
         {/* Mobile Hamburger Button */}
@@ -189,18 +177,6 @@ export function Header({ onNavigate, activeDestination }: HeaderProps) {
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={() => handleLinkClick('admin')}
-              className={`mt-1 flex min-h-[44px] w-full items-center gap-2 rounded-xl border px-4 py-2.5 text-left text-base font-medium transition-colors ${
-                activeDestination === 'admin'
-                  ? 'border-[#16C9B7] bg-[#0D8272]/20 text-[#16C9B7]'
-                  : 'border-white/12 bg-[#111315] text-white hover:border-[#16C9B7]/50'
-              }`}
-            >
-              <Lock className="h-4 w-4 text-[#16C9B7]" />
-              <span>Admin Dashboard</span>
-            </button>
           </nav>
         </div>
       )}
