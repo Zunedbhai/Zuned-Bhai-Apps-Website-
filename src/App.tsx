@@ -23,12 +23,12 @@ function parseHashState(): { view: 'hub' | 'app' | 'admin'; appId: string | null
   if (typeof window === 'undefined') {
     return { view: 'hub', appId: null };
   }
-  const hash = window.location.hash;
-  if (hash === '#admin') {
+  const hash = window.location.hash.toLowerCase();
+  if (hash === '#admin' || hash === '#/admin') {
     return { view: 'admin', appId: null };
   }
-  if (hash.startsWith('#app/')) {
-    const id = hash.slice(5).trim();
+  if (hash.startsWith('#app/') || hash.startsWith('#/app/')) {
+    const id = window.location.hash.replace(/^#\/?app\//i, '').trim();
     return { view: 'app', appId: id || null };
   }
   return { view: 'hub', appId: null };
@@ -95,6 +95,8 @@ export default function App() {
         setActiveNav('admin');
       } else if (next.view === 'app') {
         setActiveNav('our-apps');
+      } else {
+        setActiveNav('home');
       }
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -165,7 +167,7 @@ export default function App() {
       if (viewMode !== 'hub') {
         setViewMode('hub');
         setSelectedAppId(null);
-        window.history.pushState(null, '', '#');
+        window.history.pushState(null, '', window.location.pathname);
         setTimeout(() => scrollToElementId(targetId), 60);
       } else {
         scrollToElementId(targetId);
