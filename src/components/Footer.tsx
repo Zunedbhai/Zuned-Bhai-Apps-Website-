@@ -101,6 +101,13 @@ export function Footer({ onNavigate }: FooterProps) {
               >
                 Contact Us
               </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('admin')}
+                className="whitespace-nowrap text-[#16C9B7] transition-colors hover:underline"
+              >
+                Admin Dashboard
+              </button>
             </nav>
 
             {/* Support Email & Telegram Contact Row */}

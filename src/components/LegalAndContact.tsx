@@ -1,16 +1,18 @@
 import { FormEvent, useState } from 'react';
 import { CheckCircle2, Mail, MessageSquare, Send } from 'lucide-react';
-import { APPS_DATABASE } from '../data/appsDatabase';
+import { AndroidAppRecord } from '../data/appsDatabase';
 import { SITE_CONFIG } from '../data/siteConfig';
 
 export type LegalTab = 'privacy' | 'terms' | 'disclaimer';
 
 interface LegalAndContactProps {
+  apps: AndroidAppRecord[];
   activeLegalTab: LegalTab;
   onSelectLegalTab: (tab: LegalTab) => void;
 }
 
 export function LegalAndContact({
+  apps,
   activeLegalTab,
   onSelectLegalTab,
 }: LegalAndContactProps) {
@@ -388,7 +390,7 @@ export function LegalAndContact({
                         className="h-12 w-full rounded-xl border border-white/12 bg-[#050505] px-4 text-sm text-white focus:border-[#16C9B7] focus:outline-none"
                       >
                         <option value="General Inquiry">General Inquiry</option>
-                        {APPS_DATABASE.map((app) => (
+                        {apps.map((app) => (
                           <option key={app.id} value={app.name}>
                             App Support: {app.name}
                           </option>

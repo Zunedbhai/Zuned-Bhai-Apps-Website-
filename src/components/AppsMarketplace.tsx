@@ -11,13 +11,13 @@ import {
   X,
 } from 'lucide-react';
 import {
-  APPS_DATABASE,
   APP_CATEGORIES,
   AndroidAppRecord,
   AppCategory,
 } from '../data/appsDatabase';
 
 interface AppsMarketplaceProps {
+  apps: AndroidAppRecord[];
   selectedCategory: 'All' | AppCategory;
   onSelectCategory: (category: 'All' | AppCategory) => void;
   onViewDetails: (app: AndroidAppRecord) => void;
@@ -25,6 +25,7 @@ interface AppsMarketplaceProps {
 }
 
 export function AppsMarketplace({
+  apps,
   selectedCategory,
   onSelectCategory,
   onViewDetails,
@@ -35,7 +36,7 @@ export function AppsMarketplace({
 
   const filteredApps = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return APPS_DATABASE.filter((app) => {
+    return apps.filter((app) => {
       const matchesCategory =
         selectedCategory === 'All' || app.category === selectedCategory;
       if (!matchesCategory) {
@@ -53,7 +54,7 @@ export function AppsMarketplace({
       );
       return inName || inShort || inFull || inCategory || inFeatures;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [apps, searchQuery, selectedCategory]);
 
   const availableApps = useMemo(
     () => filteredApps.filter((app) => app.status === 'Available'),
@@ -68,10 +69,10 @@ export function AppsMarketplace({
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const cat of APP_CATEGORIES) {
-      counts[cat.name] = APPS_DATABASE.filter((a) => a.category === cat.name).length;
+      counts[cat.name] = apps.filter((a) => a.category === cat.name).length;
     }
     return counts;
-  }, []);
+  }, [apps]);
 
   const handleCategoryCardClick = (catName: AppCategory) => {
     onSelectCategory(catName);
@@ -342,7 +343,7 @@ export function AppsMarketplace({
                   : 'border border-white/10 bg-[#111315] text-[#A0A0A0] hover:border-white/25 hover:text-white'
               }`}
             >
-              All Apps ({APPS_DATABASE.length})
+              All Apps ({apps.length})
             </button>
 
             {APP_CATEGORIES.map((category) => {

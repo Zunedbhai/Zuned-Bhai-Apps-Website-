@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { ArrowRight, Smartphone } from 'lucide-react';
-import { APPS_DATABASE, APP_CATEGORIES } from '../data/appsDatabase';
+import { APP_CATEGORIES, AndroidAppRecord } from '../data/appsDatabase';
 import { SITE_CONFIG } from '../data/siteConfig';
 
 interface HeroSectionProps {
+  apps: AndroidAppRecord[];
   onExploreApps: () => void;
   onAboutUs: () => void;
 }
 
-export function HeroSection({ onExploreApps, onAboutUs }: HeroSectionProps) {
+export function HeroSection({ apps, onExploreApps, onAboutUs }: HeroSectionProps) {
   const [heroImageFailed, setHeroImageFailed] = useState(false);
 
-  const availableCount = APPS_DATABASE.filter((app) => app.status === 'Available').length;
-  const totalCount = APPS_DATABASE.length;
+  const availableCount = apps.filter((app) => app.status === 'Available').length;
+  const totalCount = apps.length;
 
   return (
     <section

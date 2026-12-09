@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "AndroidApp": {
+      "title": "AndroidApp",
+      "description": "Public Android application record displayed in the Zuned Bhai Apps marketplace and details pages.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "URL-friendly unique app slug.",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Application display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "icon": {
+          "type": "string",
+          "description": "URL or upload path to app icon image.",
+          "maxLength": 500
+        },
+        "category": {
+          "type": "string",
+          "description": "Marketplace category.",
+          "enum": [
+            "Rewards & Earning",
+            "Earning Apps",
+            "Utility Apps",
+            "Android Tools",
+            "Gaming Apps",
+            "Entertainment Apps",
+            "Productivity Apps",
+            "Other Android Applications"
+          ]
+        },
+        "shortDescription": {
+          "type": "string",
+          "description": "Concise summary shown on app cards.",
+          "maxLength": 300
+        },
+        "fullDescription": {
+          "type": "string",
+          "description": "Complete description shown on app details page.",
+          "maxLength": 5000
+        },
+        "version": {
+          "type": "string",
+          "description": "Release version string.",
+          "maxLength": 40
+        },
+        "appSize": {
+          "type": "string",
+          "description": "APK package size string.",
+          "maxLength": 40
+        },
+        "apkUrl": {
+          "type": "string",
+          "description": "Direct APK download URL.",
+          "maxLength": 1000
+        },
+        "androidMinVersion": {
+          "type": "string",
+          "description": "Minimum supported Android version.",
+          "maxLength": 60
+        },
+        "screenshots": {
+          "type": "array",
+          "description": "Bounded list of app screenshot objects ({ url, caption })."
+        },
+        "releaseDate": {
+          "type": "string",
+          "description": "Release date or launch window.",
+          "maxLength": 60
+        },
+        "whatsNew": {
+          "type": "array",
+          "description": "Bounded list of release note strings."
+        },
+        "features": {
+          "type": "array",
+          "description": "Bounded list of feature objects ({ title, description })."
+        },
+        "status": {
+          "type": "string",
+          "description": "Availability status.",
+          "enum": ["Available", "Coming Soon"]
+        },
+        "developerName": {
+          "type": "string",
+          "description": "Publisher display name.",
+          "maxLength": 120
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Authenticated admin UID who created the record.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "icon",
+        "category",
+        "shortDescription",
+        "fullDescription",
+        "version",
+        "appSize",
+        "apkUrl",
+        "androidMinVersion",
+        "screenshots",
+        "releaseDate",
+        "whatsNew",
+        "features",
+        "status",
+        "developerName",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogMeta": {
+      "title": "CatalogMeta",
+      "description": "Sentinel flag tracking initial catalog sync.",
+      "type": "object",
+      "properties": {
+        "initialized": {
+          "type": "boolean",
+          "description": "True once initial built-in app has been synced to Firestore."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp."
+        }
+      },
+      "required": ["initialized", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin record.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/apps/{appId}": {
+      "schema": { "$ref": "#/entities/AndroidApp" },
+      "description": "Public Android applications catalog managed exclusively by verified admins."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/CatalogMeta" },
+      "description": "Catalog metadata sentinel documents."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Optional additional admin UID allowlist."
+    }
+  }
+}

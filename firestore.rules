@@ -1,0 +1,205 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'zunedbhai20@gmail.com' &&
+          request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSafeUrlOrEmpty(val, maxLen) {
+      return val is string &&
+        val.size() <= maxLen &&
+        (val == '' || val.matches('^https?://.*$') || val.matches('^/[a-zA-Z0-9_./\\-]+$'));
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat in [
+        'Rewards & Earning',
+        'Earning Apps',
+        'Utility Apps',
+        'Android Tools',
+        'Gaming Apps',
+        'Entertainment Apps',
+        'Productivity Apps',
+        'Other Android Applications'
+      ];
+    }
+
+    function isValidStatus(status) {
+      return status is string && status in ['Available', 'Coming Soon'];
+    }
+
+    // Pillar 2 & 5: Validation Blueprint + Bounded Array Guards
+    function isValidApp(data) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'icon',
+          'category',
+          'shortDescription',
+          'fullDescription',
+          'version',
+          'appSize',
+          'apkUrl',
+          'androidMinVersion',
+          'screenshots',
+          'releaseDate',
+          'whatsNew',
+          'features',
+          'status',
+          'developerName',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'name',
+          'icon',
+          'category',
+          'shortDescription',
+          'fullDescription',
+          'version',
+          'appSize',
+          'apkUrl',
+          'androidMinVersion',
+          'screenshots',
+          'releaseDate',
+          'whatsNew',
+          'features',
+          'status',
+          'developerName',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        isSafeUrlOrEmpty(data.icon, 500) &&
+        isValidCategory(data.category) &&
+        data.shortDescription is string && data.shortDescription.size() <= 300 &&
+        data.fullDescription is string && data.fullDescription.size() <= 5000 &&
+        data.version is string && data.version.size() <= 40 &&
+        data.appSize is string && data.appSize.size() <= 40 &&
+        isSafeUrlOrEmpty(data.apkUrl, 1000) &&
+        data.androidMinVersion is string && data.androidMinVersion.size() <= 60 &&
+        data.screenshots is list && data.screenshots.size() <= 10 &&
+        (data.screenshots.size() == 0 || (
+          data.screenshots[0] is map &&
+          data.screenshots[0].keys().hasOnly(['url', 'caption']) &&
+          isSafeUrlOrEmpty(data.screenshots[0].url, 500) &&
+          data.screenshots[0].caption is string &&
+          data.screenshots[0].caption.size() <= 160
+        )) &&
+        data.releaseDate is string && data.releaseDate.size() <= 60 &&
+        data.whatsNew is list && data.whatsNew.size() <= 20 &&
+        (data.whatsNew.size() == 0 || (
+          data.whatsNew[0] is string && data.whatsNew[0].size() <= 300
+        )) &&
+        data.features is list && data.features.size() <= 20 &&
+        (data.features.size() == 0 || (
+          data.features[0] is map &&
+          data.features[0].keys().hasOnly(['title', 'description']) &&
+          data.features[0].title is string && data.features[0].title.size() <= 100 &&
+          data.features[0].description is string && data.features[0].description.size() <= 300
+        )) &&
+        isValidStatus(data.status) &&
+        data.developerName is string && data.developerName.size() <= 120 &&
+        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogMeta(data) {
+      return data.keys().hasAll(['initialized', 'updatedAt']) &&
+        data.keys().hasOnly(['initialized', 'updatedAt']) &&
+        data.initialized is bool &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    // Public Android Applications Catalog (Zero PII)
+    match /apps/{appId} {
+      allow get: if isValidId(appId);
+      allow list: if true;
+      allow create: if isAdmin() &&
+        isValidId(appId) &&
+        isValidApp(incoming()) &&
+        incoming().id == appId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(appId) &&
+        isValidApp(incoming()) &&
+        incoming().id == appId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'icon',
+          'category',
+          'shortDescription',
+          'fullDescription',
+          'version',
+          'appSize',
+          'apkUrl',
+          'androidMinVersion',
+          'screenshots',
+          'releaseDate',
+          'whatsNew',
+          'features',
+          'status',
+          'developerName',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(appId);
+    }
+
+    // Catalog Initialization Sentinel
+    match /meta/{docId} {
+      allow get: if docId == 'catalog';
+      allow list: if false;
+      allow create, update: if isAdmin() && docId == 'catalog' && isValidCatalogMeta(incoming());
+      allow delete: if false;
+    }
+
+    // Admin Allowlist (Read-only for self/admins; never client-writable)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Startup Connectivity Check
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+  }
+}
